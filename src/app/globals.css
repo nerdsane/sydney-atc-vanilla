@@ -1,0 +1,1305 @@
+@import "tailwindcss";
+
+/* Sydney ATC: monochrome console around a pure-black phosphor-green radar.
+   Tokens and classes match the Temper + UniKon Sydney ATC UI (us-atc-v2/ui/styles.css). */
+
+:root {
+  --atc-bg: #ffffff;
+  --atc-surface: #fafafa;
+  --atc-surface-2: #f3f4f6;
+  --atc-ink: #0a0a0a;
+  --atc-ink-2: #52525b;
+  --atc-ink-3: #8c8c96;
+  --atc-hair: #e5e7eb;
+  --atc-hair-strong: #d4d4d8;
+  --atc-radar-bg: #07090b;
+  --atc-radar-ink: #f4f4f5;
+  --atc-green: #16a34a;
+  --atc-green-bright: #22c55e;
+  --atc-green-soft: #ecfdf5;
+  --atc-green-border: #bbf7d0;
+  --atc-red: #dc2626;
+  --atc-red-bright: #ef4444;
+  --atc-red-soft: #fef2f2;
+  --atc-red-border: #fecaca;
+  --atc-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --atc-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  background: #ffffff !important;
+  color: #0a0a0a !important;
+}
+
+.atc-shell {
+  min-height: 100vh;
+  background: var(--atc-bg) !important;
+  color: var(--atc-ink) !important;
+  font-family: var(--atc-sans);
+  -webkit-font-smoothing: antialiased;
+  padding: 0 0 72px;
+  box-sizing: border-box;
+}
+
+.atc-shell *,
+.atc-shell *::before,
+.atc-shell *::after {
+  box-sizing: border-box;
+}
+
+.atc-wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Top Navigation Bar ──────────────────────────────────────────────────── */
+.atc-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--atc-hair);
+}
+
+.atc-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.atc-title {
+  margin: 0;
+  font-family: var(--atc-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--atc-ink);
+}
+
+.atc-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--atc-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--atc-ink-2);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--atc-surface);
+  border: 1px solid var(--atc-hair);
+}
+
+.atc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--atc-green-bright);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+  flex: 0 0 auto;
+}
+
+.atc-dot.is-warn {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+}
+
+.atc-dot.is-red {
+  background: var(--atc-red-bright);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+}
+
+.atc-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--atc-surface-2);
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.atc-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--atc-ink-2);
+  font-family: var(--atc-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.atc-tab:hover {
+  color: var(--atc-ink);
+}
+
+.atc-tab.is-active {
+  background: var(--atc-bg);
+  color: var(--atc-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.atc-tab-count {
+  margin-left: 5px;
+  font-family: var(--atc-mono);
+  font-size: 11px;
+  color: var(--atc-ink-2);
+}
+
+/* ── Main Two-Column Console ─────────────────────────────────────────────── */
+.atc-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(350px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1020px) {
+  .atc-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.atc-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Pure-Black Radar Instrument ─────────────────────────────────────────── */
+.atc-radar-frame {
+  position: relative;
+  width: 100%;
+  background: var(--atc-radar-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #181a1f;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+  touch-action: manipulation;
+}
+
+.atc-radar-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10.4;
+}
+
+.atc-radar-overlay-top {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.atc-radar-badge {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(7, 9, 11, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e4e4e7;
+  font-family: var(--atc-mono);
+  font-size: 11px;
+  backdrop-filter: blur(6px);
+}
+
+.atc-radar-controls {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* Always its own row under the fix badge, as in the reference, whatever the badge text length. */
+  flex-basis: 100%;
+}
+
+.atc-seg {
+  display: inline-flex;
+  background: rgba(7, 9, 11, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  padding: 2px;
+  backdrop-filter: blur(6px);
+}
+
+.atc-seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #a1a1aa;
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.atc-seg-btn:hover {
+  color: #ffffff;
+}
+
+.atc-seg-btn.is-active {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+.atc-radar-hud {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(7, 9, 11, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f4f4f5;
+  font-family: var(--atc-mono);
+  font-size: 11.5px;
+  backdrop-filter: blur(8px);
+}
+
+.atc-hud-callsign {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.atc-hud-meta {
+  color: #a1a1aa;
+}
+
+.atc-preview-banner {
+  position: absolute;
+  left: 12px;
+  top: 46px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(7, 9, 11, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #f4f4f5;
+  font-family: var(--atc-mono);
+  font-size: 11px;
+  backdrop-filter: blur(6px);
+}
+
+.atc-preview-banner.is-refused {
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.atc-preview-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #a1a1aa;
+  font-family: var(--atc-mono);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.atc-preview-close:hover {
+  color: #ffffff;
+}
+
+/* ── Scrollable Flight Strip Below Radar ─────────────────────────────────── */
+.atc-flight-strip {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.atc-flight-chip {
+  appearance: none;
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--atc-hair);
+  background: var(--atc-bg);
+  color: var(--atc-ink);
+  font-family: var(--atc-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.atc-flight-chip:hover {
+  border-color: var(--atc-ink);
+}
+
+.atc-flight-chip.is-selected {
+  background: var(--atc-ink);
+  border-color: var(--atc-ink);
+  color: #ffffff;
+}
+
+.atc-flight-chip-sub {
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+/* ── Right Column: Clean B&W Decision Engine ─────────────────────────────── */
+.atc-console {
+  border: 1px solid var(--atc-hair);
+  border-radius: 12px;
+  background: var(--atc-bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.atc-console-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--atc-hair);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.atc-console-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atc-console-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--atc-ink);
+}
+
+.atc-console-sub {
+  font-family: var(--atc-mono);
+  font-size: 11px;
+  color: var(--atc-ink-3);
+}
+
+.atc-kv-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.atc-kv {
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: var(--atc-surface);
+  border: 1px solid var(--atc-hair);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.atc-kv-label {
+  font-family: var(--atc-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--atc-ink-3);
+}
+
+.atc-kv-val {
+  font-family: var(--atc-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--atc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atc-kv-val.is-green {
+  color: var(--atc-green);
+}
+
+.atc-kv-val.is-red {
+  color: var(--atc-red);
+}
+
+/* ── 3-Speed Live Pipeline (S1 → S2 → S0) ────────────────────────────────── */
+.atc-pipeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.atc-stage {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--atc-hair);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.atc-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atc-stage-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--atc-ink);
+}
+
+.atc-stage-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--atc-surface-2);
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--atc-ink);
+}
+
+.atc-stage-num.is-s0 {
+  background: var(--atc-ink);
+  color: #ffffff;
+}
+
+.atc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--atc-surface-2);
+  color: var(--atc-ink-2);
+}
+
+.atc-badge.is-green {
+  background: var(--atc-green-soft);
+  color: var(--atc-green);
+  border: 1px solid var(--atc-green-border);
+}
+
+.atc-badge.is-red {
+  background: var(--atc-red-soft);
+  color: var(--atc-red);
+  border: 1px solid var(--atc-red-border);
+}
+
+.atc-stage-body {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--atc-ink-2);
+}
+
+.atc-stage-body strong {
+  color: var(--atc-ink);
+  font-weight: 600;
+}
+
+.atc-stage-foot {
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  color: var(--atc-ink-3);
+}
+/* ── Clickable Recent Clearances Feed inside Stage 0 ─────────────────────── */
+.atc-feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.atc-feed-row {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--atc-hair);
+  background: var(--atc-surface);
+  border-radius: 7px;
+  padding: 7px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.atc-feed-row:hover {
+  border-color: var(--atc-ink);
+  background: var(--atc-bg);
+}
+
+.atc-feed-row.is-active {
+  border-color: var(--atc-green);
+  background: var(--atc-green-soft);
+}
+
+.atc-feed-row.is-active.is-refused {
+  border-color: var(--atc-red);
+  background: var(--atc-red-soft);
+}
+
+.atc-feed-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--atc-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--atc-ink);
+}
+
+.atc-feed-note {
+  font-size: 11.5px;
+  color: var(--atc-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Live sweep countdown + crossing-runway intersection lock ─────────────── */
+.atc-sweep-badge {
+  color: #4ade80;
+  font-variant-numeric: tabular-nums;
+}
+
+.atc-radar-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.atc-rwy-badge {
+  color: #f4f4f5;
+  font-weight: 700;
+}
+
+.atc-rwy-badge .is-busy {
+  color: #4ade80;
+}
+
+.atc-rwy-badge.is-locked {
+  border-color: #22c55e;
+}
+
+.atc-rwy-lock {
+  animation: atc-rwy-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes atc-rwy-pulse {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atc-rwy-lock {
+    animation: none;
+  }
+}
+
+/* ── 4-Agent Tower Console (APP · TWR · DEP · FLOW) ─────────────────────── */
+.atc-agents {
+  padding: 12px 16px 14px;
+  border: 1px solid var(--atc-hair);
+  border-radius: 12px;
+  background: var(--atc-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.atc-agents-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.atc-agents-title {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--atc-ink);
+}
+
+.atc-agents-sub {
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  color: var(--atc-ink-2);
+}
+
+.atc-agent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.atc-agent {
+  border: 1px solid var(--atc-hair);
+  border-radius: 8px;
+  background: var(--atc-bg);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.atc-agent.is-owning {
+  border-color: var(--atc-green-border);
+}
+
+.atc-agent-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.atc-agent-role {
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--atc-ink);
+  color: #ffffff;
+}
+
+.atc-agent-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--atc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atc-agent-status {
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  color: var(--atc-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.atc-agent-owns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.atc-chip {
+  font-family: var(--atc-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--atc-green-soft);
+  border: 1px solid var(--atc-green-border);
+  color: #15803d;
+}
+
+.atc-agent-note {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--atc-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.atc-agent-verdict {
+  font-family: var(--atc-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--atc-ink-2);
+}
+
+.atc-agent-verdict.is-green {
+  color: #15803d;
+}
+
+.atc-agent-verdict.is-red {
+  color: var(--atc-red);
+}
+
+.atc-handoffs {
+  border-top: 1px solid var(--atc-hair);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.atc-handoffs-title {
+  font-family: var(--atc-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--atc-ink-2);
+}
+
+.atc-handoff-empty {
+  font-size: 11.5px;
+  color: var(--atc-ink-2);
+}
+
+.atc-handoff-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+}
+
+.atc-handoff-call {
+  font-family: var(--atc-mono);
+  font-weight: 700;
+  color: var(--atc-ink);
+}
+
+.atc-handoff-meta {
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  color: var(--atc-ink-2);
+}
+
+/* ── Secondary Tabs (Clearances & Proof Tables) ──────────────────────────── */
+.atc-card {
+  border: 1px solid var(--atc-hair);
+  border-radius: 12px;
+  background: var(--atc-bg);
+  overflow: hidden;
+}
+
+.atc-card-head {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--atc-hair);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atc-card-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--atc-ink);
+}
+
+.atc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.atc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.atc-table th,
+.atc-table td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--atc-hair);
+  vertical-align: top;
+}
+
+.atc-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.atc-table th {
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atc-ink-3);
+  background: var(--atc-surface);
+}
+
+.atc-mono {
+  font-family: var(--atc-mono);
+}
+
+.atc-table td.atc-mono {
+  white-space: nowrap;
+}
+
+.atc-chip {
+  cursor: pointer;
+}
+
+.atc-footnote {
+  margin: 8px 0 0;
+  font-family: var(--atc-mono);
+  font-size: 10.5px;
+  color: var(--atc-ink-3);
+}
+
+.atc-footnote a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.atc-shell :focus-visible {
+  outline: 2px solid var(--atc-green-bright);
+  outline-offset: 2px;
+}
+
+/* ── Phone layout ────────────────────────────────────────────────────────────
+   Nothing floats over the scope: its bar, the square SVG and the readout stack.
+   Body copy is 14px or more, captions 12px or more. radar.tsx uses the same breakpoint. */
+@media (max-width: 768px) {
+  :root {
+    --atc-ink-3: #6b6b76;
+  }
+
+  .atc-wide {
+    display: none;
+  }
+
+  .atc-wrap {
+    padding: 0 12px;
+    gap: 14px;
+  }
+
+  /* Top bar */
+  .atc-topbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 0;
+  }
+
+  .atc-brand {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .atc-live-chip {
+    font-size: 12px;
+  }
+
+  .atc-tabs {
+    display: flex;
+  }
+
+  .atc-tab {
+    flex: 1;
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  .atc-tab-count {
+    font-size: 12px;
+  }
+
+  /* Radar */
+  .atc-radar-frame {
+    scroll-margin-top: 12px;
+  }
+
+  .atc-radar-svg {
+    aspect-ratio: 1 / 1;
+  }
+
+  .atc-radar-overlay-top,
+  .atc-radar-hud,
+  .atc-preview-banner {
+    position: static;
+  }
+
+  .atc-radar-overlay-top {
+    padding: 12px;
+    gap: 10px 6px;
+  }
+
+  .atc-radar-stack {
+    display: contents;
+  }
+
+  .atc-radar-badge {
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .atc-radar-badge.atc-rwy-badge {
+    flex-basis: 100%;
+    justify-content: center;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 13px;
+  }
+
+  .atc-radar-badge.atc-rwy-badge.is-locked {
+    border-color: var(--atc-green-bright);
+  }
+
+  .atc-radar-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .atc-seg {
+    flex: 1 1 auto;
+  }
+
+  .atc-seg-btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+
+  .atc-preview-banner {
+    display: flex;
+    margin: 0 12px;
+    padding: 4px 4px 4px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .atc-preview-close {
+    flex: 0 0 40px;
+    min-height: 40px;
+    margin-left: auto;
+    font-size: 18px;
+  }
+
+  .atc-radar-hud {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0;
+    font-size: 13px;
+  }
+
+  .atc-hud-callsign {
+    font-size: 15px;
+  }
+
+  /* Aircraft strip: runs to the screen edge, so the cut-off card shows it scrolls. */
+  .atc-flight-strip {
+    width: auto;
+    margin-right: -12px;
+    padding: 0 12px 0 0;
+    gap: 8px;
+    scrollbar-width: none;
+  }
+
+  .atc-flight-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .atc-flight-chip {
+    min-width: 118px;
+    min-height: 52px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .atc-flight-chip-sub {
+    font-size: 12px;
+    opacity: 0.75;
+  }
+
+  /* Tower Console */
+  .atc-agents {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+
+  .atc-agents-title {
+    font-size: 16px;
+  }
+
+  .atc-agents-sub,
+  .atc-agent-role,
+  .atc-agent-status,
+  .atc-agent-verdict,
+  .atc-handoffs-title,
+  .atc-handoff-meta {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .atc-agent-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .atc-agent {
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .atc-agent-name {
+    font-size: 14px;
+  }
+
+  .atc-agent-note {
+    display: block;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .atc-agent-verdict {
+    overflow-wrap: anywhere;
+  }
+
+  .atc-agent-owns {
+    gap: 8px;
+  }
+
+  .atc-chip {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+
+  .atc-handoffs {
+    padding-top: 14px;
+    gap: 0;
+  }
+
+  .atc-handoff-empty {
+    padding-top: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .atc-handoff-row {
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 10px 0;
+    font-size: 14px;
+  }
+
+  .atc-handoff-row + .atc-handoff-row {
+    border-top: 1px solid var(--atc-hair);
+  }
+
+  .atc-handoff-row:last-child {
+    padding-bottom: 0;
+  }
+
+  .atc-handoff-meta {
+    flex-basis: 100%;
+  }
+
+  /* Sydney card */
+  .atc-console-head,
+  .atc-stage {
+    padding: 16px 14px;
+  }
+
+  .atc-console-title {
+    font-size: 18px;
+  }
+
+  .atc-console-sub,
+  .atc-kv-label,
+  .atc-stage-num,
+  .atc-badge,
+  .atc-stage-foot {
+    font-size: 12px;
+  }
+
+  .atc-kv-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .atc-kv {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+
+  .atc-kv-val {
+    font-size: 15px;
+  }
+
+  .atc-stage {
+    gap: 10px;
+  }
+
+  .atc-stage-head,
+  .atc-feed-top {
+    flex-wrap: wrap;
+  }
+
+  .atc-stage-label {
+    font-size: 15px;
+  }
+
+  .atc-stage-num {
+    width: 24px;
+    height: 24px;
+  }
+
+  .atc-badge {
+    white-space: nowrap;
+  }
+
+  .atc-stage-body {
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .atc-stage-foot {
+    line-height: 1.5;
+  }
+
+  .atc-feed-list {
+    gap: 8px;
+  }
+
+  .atc-feed-row {
+    padding: 12px;
+    gap: 6px;
+  }
+
+  .atc-feed-top {
+    font-size: 13px;
+  }
+
+  .atc-feed-note {
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Clearances: each table row becomes a card. */
+  .atc-card-head {
+    padding: 14px;
+  }
+
+  .atc-card-title {
+    font-size: 16px;
+  }
+
+  .atc-table,
+  .atc-table tbody {
+    display: block;
+  }
+
+  .atc-table thead {
+    display: none;
+  }
+
+  .atc-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "verdict time"
+      "pair pair"
+      "agent floor"
+      "start min"
+      "ruling ruling";
+    gap: 10px 12px;
+    padding: 16px 14px;
+    border-bottom: 1px solid var(--atc-hair);
+  }
+
+  .atc-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .atc-table td {
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .atc-table td.atc-mono {
+    font-size: 13px;
+    white-space: normal;
+  }
+
+  .atc-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--atc-sans);
+    font-size: 12px;
+    color: var(--atc-ink-3);
+  }
+
+  .atc-table td:nth-child(1) { grid-area: verdict; }
+  .atc-table td:nth-child(2) { grid-area: agent; }
+  .atc-table td:nth-child(3) { grid-area: pair; font-size: 15px; }
+  .atc-table td:nth-child(4) { grid-area: start; }
+  .atc-table td:nth-child(5) { grid-area: min; }
+  .atc-table td:nth-child(6) { grid-area: floor; }
+  .atc-table td:nth-child(7) { grid-area: ruling; }
+  .atc-table td:nth-child(8) { grid-area: time; text-align: right; }
+
+  .atc-footnote {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
